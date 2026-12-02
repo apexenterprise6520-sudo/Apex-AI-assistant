@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AAA - Apex AI Assistant</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui} body{margin:0;background:#020A1A;color:#fff}
+.app{max-width:430px;margin:auto;min-height:100vh;position:relative;background:radial-gradient(circle at top,#0A1F4D,#020A1A);border-left:1px solid #C9A22733;border-right:1px solid #C9A22733;overflow:hidden}
+.screen{display:none;padding:18px;padding-bottom:90px}.screen.active{display:block}
+h1{color:#E8C766;letter-spacing:4px;text-align:center;margin:5px 0 0} .sub{text-align:center;color:#8AA8D8;font-size:13px}
+input,select,textarea{width:100%;padding:14px;margin:8px 0 14px;background:#0A1E44;border:1px solid #C9A22788;border-radius:12px;color:#fff;outline:none}
+label{color:#E8C766;font-size:13px} .goldbtn{width:100%;padding:15px;background:linear-gradient(#F5D67B,#C9A227);border:none;border-radius:12px;font-weight:800;font-size:16px;color:#0A1A35}
+.msg{padding:12px 14px;border-radius:16px;margin:10px 0;max-width:88%;line-height:1.5;font-size:15px}
+.me{background:#1B3A7A;margin-left:auto;border:1px solid #C9A22766}
+.ai{background:#0A1E44;border:1px solid #C9A22755}
+.chip{display:inline-block;padding:7px 10px;border:1px solid #C9A227;border-radius:20px;font-size:12px;margin:3px;color:#F5D67B;background:#0A1E44}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:#04122E;border-top:1px solid #C9A22755;padding:8px}
+.nav button{flex:1;background:none;border:none;color:#8AA8D8;font-size:11px}.nav button.on{color:#F5D67B}
+/* Loading */
+#loader{position:fixed;inset:0;background:#020A1A;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.aaa{font-size:90px;font-weight:900;color:#E8C766;text-shadow:0 0 40px #C9A227;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.7}}
+.scanline{height:2px;width:80%;background:#F5D67B;box-shadow:0 0 20px #F5D67B;animation:scan 1.5s infinite}
+@keyframes scan{0%{transform:translateY(-80px)}100%{transform:translateY(80px)}}
+/* Orb */
+.orb{width:180px;height:180px;margin:30px auto;border-radius:50%;background:radial-gradient(circle,#F5D67B,#0A1F4D 70%);display:flex;align-items:center;justify-content:center;font-size:50px;box-shadow:0 0 60px #C9A227;animation:pulse 1s infinite}
+.wave{display:flex;gap:5px;justify-content:center;height:40px}.wave i{width:6px;background:#F5D67B;border-radius:4px;animation:w 0.6s infinite alternate}
+@keyframes w{from{height:10px}to{height:38px}}
+#camPreview{width:100%;border-radius:14px;border:1px solid #C9A227;display:none}
+.scanBox{position:relative;border:1px solid #C9A227;border-radius:14px;overflow:hidden;display:none}
+</style></head>
+<body>
+<div id="loader"><div class="aaa">AAA</div><div style="letter-spacing:5px;color:#E8C766">APEX AI ASSISTANT</div><p style="color:#8AA8D8">Initializing Business Core...</p><div class="scanline"></div></div>
+
+<div class="app">
+<!-- CREATE ACCOUNT -->
+<div id="s-auth" class="screen active"><div style="text-align:center;font-size:80px;color:#E8C766">AAA</div><h1>APEX AI</h1><p class="sub">Create Account • Join AAA to get started</p>
+<label>Name</label><input id="f-name" placeholder="Enter your full name">
+<label>Email</label><input id="f-email" placeholder="you@example.com">
+<label>Number</label><input id="f-number" placeholder="+234...">
+<button class="goldbtn" onclick="createAcc()">Create Account</button><p style="text-align:center;color:#8AA8D8;font-size:12px">Your business data stays on your phone + AAA Memory</p></div>
+
+<!-- CHAT -->
+<div id="s-chat" class="screen"><div style="display:flex;justify-content:space-between;align-items:center"><div><b style="color:#E8C766;font-size:22px">AAA</b><div style="font-size:12px;color:#8AA8D8">Apex AI Assistant • Online • Business Mode</div></div><button onclick="show('s-settings')" style="background:none;border:1px solid #C9A227;color:#F5D67B;border-radius:20px;padding:6px 12px">⚙ Settings</button></div>
+<div style="margin:12px 0"><span class="chip" onclick="quick('Give me 3 successful business ideas for this year in Nigeria with low capital')">💡 3 Business Ideas 2026</span><span class="chip" onclick="quick('Why should I do this business and not that one? Compare them with flaws')">⚖️ Compare Businesses</span><span class="chip" onclick="quick('Give me a step-by-step plan to accomplish my business')">📋 My Business Plan</span></div>
+<div id="chatBox"></div>
+<div style="display:flex;gap:8px;margin-top:12px"><input id="chatInput" placeholder="Ask AAA about business..."><button onclick="sendChat()" style="background:#C9A227;border:none;border-radius:50%;width:50px">➤</button></div>
+<div style="display:flex;gap:8px;margin-top:8px"><button onclick="show('s-voice')" style="flex:1;padding:12px;background:#0A1E44;color:#fff;border:1px solid #C9A227;border-radius:12px">🎙 Voice</button><button onclick="show('s-camera')" style="flex:1;padding:12px;background:#0A1E44;color:#fff;border:1px solid #C9A227;border-radius:12px">📷 Camera / Scan</button></div></div>
+
+<!-- VOICE -->
+<div id="s-voice" class="screen"><h2 style="text-align:center;color:#E8C766">Voice Mode</h2><div class="orb" id="orb">🎙</div><div class="wave"><i></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.4s"></i></div>
+<p style="text-align:center" id="voiceStatus">Tap to speak to AAA</p>
+<label>Voice Gender</label><select id="voiceGender"><option value="female">Female Voice</option><option value="male">Male Voice</option></select>
+<label>Language</label><select id="voiceLang"></select>
+<button class="goldbtn" onclick="startVoice()">🎙 Start Speaking</button><button onclick="speak(lastAI)" style="width:100%;margin-top:10px;padding:12px;background:#0A1E44;color:#fff;border:1px solid #C9A227;border-radius:12px">🔊 Replay Last Answer</button></div>
+
+<!-- CAMERA -->
+<div id="s-camera" class="screen"><h2 style="color:#E8C766">Camera Scan</h2><p style="color:#8AA8D8">Upload or take pic / video. AAA go scan am.</p>
+<input type="file" accept="image/*,video/*" capture="environment" onchange="previewFile(event)">
+<img id="camPreview"><div class="scanBox" id="scanBox"><img id="scanImg" style="width:100%"><div class="scanline" style="position:absolute;left:0;top:0;width:100%"></div></div>
+<div id="camBtns" style="display:none;margin-top:12px"><button class="goldbtn" onclick="analyze('summarize')">Summarize Photo</button><br><br><button class="goldbtn" onclick="analyze('explain')">Explain Photo</button><br><br><button class="goldbtn" onclick="analyze('science')">How Does This Work? (Science)</button><br><br><button class="goldbtn" style="background:#fff" onclick="analyze('business')">💼 Business Verdict: Can I Sell This?</button><br><br><button class="goldbtn" style="background:#fff" onclick="analyze('idea')">💡 Business Idea From This Photo</button></div>
+<div id="camResult" class="msg ai" style="display:none"></div></div>
+
+<!-- MEMORY -->
+<div id="s-memory" class="screen"><h2 style="color:#E8C766">Memory</h2><input id="memInput" placeholder="e.g. My business is selling shoes in Abuja, capital 200k"><button class="goldbtn" onclick="addMem()">+ Create New Memory</button><div id="memList"></div></div>
+
+<!-- SETTINGS -->
+<div id="s-settings" class="screen"><h2 style="color:#E8C766">Settings</h2><label>Your Name</label><input id="setName"><label>Language - Any Language</label><select id="setLang"></select><label>AI Voice</label><select id="setVoice"><option value="female">Female</option><option value="male">Male</option></select><label>Business Focus</label><select><option>Mainly Business - Deep Analysis</option><option>Business + General</option></select><button class="goldbtn" onclick="saveSettings()">Save Settings</button></div>
+
+<div class="nav"><button onclick="show('s-chat')" id="n-chat" class="on">💬<br>Chat</button><button onclick="show('s-voice')" id="n-voice">🎙<br>Voice</button><button onclick="show('s-camera')" id="n-camera">📷<br>Camera</button><button onclick="show('s-memory')" id="n-memory">🧠<br>Memory</button><button onclick="show('s-settings')" id="n-settings">⚙<br>Settings</button></div>
+</div>
+
+<script>
+const langs=["English","Nigerian Pidgin","Yoruba","Hausa","Igbo","French","Spanish","Portuguese","Arabic","German","Italian","Chinese","Hindi","Swahili","Twi","Amharic","Dutch","Russian","Turkish","Korean","Japanese"];
+langs.forEach(l=>{document.getElementById('setLang').innerHTML+=`<option>${l}</option>`;document.getElementById('voiceLang').innerHTML+=`<option>${l}</option>`});
+let lastAI="Hello, I am AAA. Tell me your business idea, I will tell you the truth about am, the flaws, and how to win.";
+let memories=JSON.parse(localStorage.getItem('aaa_mem')||'[]');
+setTimeout(()=>document.getElementById('loader').style.display='none',2200);
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');renderMem()}
+function createAcc(){let n=document.getElementById('f-name').value;localStorage.setItem('aaa_user',n);show('s-chat');addMsg('ai',`Welcome ${n||'Boss'}! I am AAA - Apex AI Assistant. I am centered on BUSINESS. Tell me: Wetin be your business idea? I go give you deep truth - why e go work, why e fit fail, flaws, cost, and step-by-step how to accomplish am this year.`)}
+function addMsg(w,t){let d=document.createElement('div');d.className='msg '+w;d.innerText=t;document.getElementById('chatBox').appendChild(d);if(w=='ai')lastAI=t}
+function quick(t){document.getElementById('chatInput').value=t;sendChat()}
+async function sendChat(){let inp=document.getElementById('chatInput');let txt=inp.value.trim();if(!txt)return;addMsg('me',txt);inp.value='';addMsg('ai','AAA is thinking... deep business analysis...');
+let mem=memories.join(' | ');let lang=document.getElementById('setLang').value||'English';let voice=document.getElementById('setVoice').value||'female';
+try{let r=await fetch('/.netlify/functions/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:txt,memory:mem,lang,voice})});let j=await r.json();document.querySelectorAll('.msg.ai:last-child');let els=document.querySelectorAll('.msg.ai');els[els.length-1].innerText=j.reply||'AAA error, try again';lastAI=j.reply}catch(e){let els=document.querySelectorAll('.msg.ai');els[els.length-1].innerText='Demo Mode: Connect Groq key in Netlify to activate. But for now - Business Truth: '+txt+' - Check cost, customers, and why people go pay you, not your competitor. If you no get 10 people ready to pay, no start yet.'}}
+function speak(t){let u=new SpeechSynthesisUtterance(t);let vs=speechSynthesis.getVoices();let want=document.getElementById('voiceGender').value;let pick=vs.find(v=>want=='female'?v.name.includes('Female')||v.name.includes('Zira')||v.name.includes('Samantha'):v.name.includes('Male')||v.name.includes('David'));if(pick)u.voice=pick;speechSynthesis.speak(u);document.getElementById('voiceStatus').innerText='AAA is speaking...'}
+function startVoice(){let R=new (window.SpeechRecognition||window.webkitSpeechRecognition)();R.lang='en-US';R.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript;sendChat()};R.start();document.getElementById('voiceStatus').innerText='Listening... Speak now'}
+function previewFile(e){let f=e.target.files[0];let url=URL.createObjectURL(f);document.getElementById('camPreview').src=url;document.getElementById('camPreview').style.display='block';document.getElementById('camBtns').style.display='block';document.getElementById('scanImg').src=url}
+async function analyze(mode){document.getElementById('scanBox').style.display='block';document.getElementById('camResult').style.display='block';document.getElementById('camResult').innerText='🔍 AAA SCANNING... Gold scan in progress...';setTimeout(()=>{let map={summarize:'SUMMARY: This photo shows... Main point in 1 line: This is the key object. No long story.',explain:'EXPLANATION: I see the object, what e be, wetin e dey do, and why e matter for you.',science:'SCIENCE: The science behind this object - materials, chemistry, physics, how e dey work inside.',business:'BUSINESS VERDICT: Can you sell this? YES/NO. Flaws: cost high, market small. Why do this and not that one? Because... Profit estimate + how to start.',idea:'BUSINESS IDEA: From this photo, you fit start... 3 ideas, capital needed, first 3 steps.'};document.getElementById('camResult').innerText=map[mode]+' [Connect Groq Vision / full AI to get real live analysis for your exact photo]';document.getElementById('scanBox').style.display='none'},1800)}
+function addMem(){let v=document.getElementById('memInput').value;if(!v)return;memories.push(v);localStorage.setItem('aaa_mem',JSON.stringify(memories));document.getElementById('memInput').value='';renderMem()}
+function renderMem(){document.getElementById('memList').innerHTML=memories.map((m,i)=>`<div class="msg ai">${m}<br><button onclick="delMem(${i})" style="background:#ff4444;color:#fff;border:none;padding:6px 10px;border-radius:8px;margin-top:8px">Delete Memory</button></div>`).join('')||'<p style="color:#8AA8D8">No memory yet</p>'}
+function delMem(i){memories.splice(i,1);localStorage.setItem('aaa_mem',JSON.stringify(memories));renderMem()}
+function saveSettings(){localStorage.setItem('aaa_lang',document.getElementById('setLang').value);alert('Saved! AAA go now speak '+document.getElementById('setLang').value+' with '+document.getElementById('setVoice').value+' voice.');show('s-chat')}
+</script></body></html>
